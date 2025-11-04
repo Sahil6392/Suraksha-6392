@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suraksha3</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      color: black;
+      background-color: aliceblue;
+      line-height: 1.5;
+    }
+
+    .top-heading {
+      background: purple;
+      color: white;
+      padding: 5rem 0;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .top-heading h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .top-heading p { font-size: 1rem; max-width: 600px; margin: 0.5rem auto; }
+
+    .content-container {
+      padding: 2rem 1rem;
+      max-width: 1400px;
+      margin: auto;
+    }
+
+    .heading-section h2 {
+      font-size: 1.5rem; font-weight: 700; color: black; margin-bottom: 0.25rem;
+    }
+    .heading-section p { color: grey; margin-bottom: 1.5rem; }
+
+    /* Dashboard cards */
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .active-container,
+    .volunteers-container,
+    .avg-container,
+    .emergency-container {
+      background-color: white;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .active-container i { color: red; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .active-container p { color: red; }
+
+    .volunteers-container i { color: green; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .volunteers-container p { color: green; }
+
+    .avg-container i { color: blue; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .avg-container p { color: blue; }
+
+    .emergency-container i { font-size: 1.5rem; color: purple; margin-bottom: 0.75rem; }
+    .emergency-button {
+      background-color: purple; color: white; padding: 0.75rem 1.5rem;
+      font-size: 0.9rem; border-radius: 0.5rem; font-weight: 600;
+      transition: background-color 0.2s; border: none; cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-top: 0.5rem;
+    }
+    .emergency-button:hover { background-color: darkviolet; }
+
+    /* Live SOS Alerts */
+    .alert-section { margin-top: 2rem; }
+    .alert-section h1 { font-size: 1.5rem; margin-bottom: 1rem; }
+
+    .alert-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .urgent-section,
+    .active-section,
+    .resolve-section {
+      background-color: #fff;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .urgent-section { border-top: 4px solid #ef4444; }
+    .active-section { border-top: 4px solid #f59e0b; }
+    .resolve-section { border-top: 4px solid green; }
+
+    .urgent-section i { color: red; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .active-section i { color: #a67c00; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .resolve-section i { color: green; font-size: 1.5rem; margin-bottom: 0.5rem; }
+
+    .alert-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: auto;
+      padding-top: 0.5rem;
+    }
+    .respond-button {
+      background-color: purple; color: white; border: none;
+      flex-grow: 1; padding: 0.5rem; border-radius: 0.5rem; cursor: pointer;
+    }
+    .details-button {
+      background-color: #bbb; color: white; border: none;
+      padding: 0.5rem; border-radius: 0.5rem; cursor: pointer;
+    }
+    .respond-button:hover { opacity: 0.9; }
+    .details-button:hover { background-color: #999; }
+
+    /* Responsive */
+    @media(max-width:1024px) {
+      .card-container { grid-template-columns: repeat(2, 1fr); }
+      .alert-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media(max-width:640px) {
+      .card-container, .alert-cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-heading">
+    <h1>Community Support</h1>
+    <p>Join our network of volunteers dedicated to keeping women safe. Get real-time alerts and provide assistance to those in need.</p>
+  </div>
+
+  <main class="content-container">
+    <div class="heading-section"> 
+      <h2>Volunteer Dashboard</h2>
+      <p>Monitor active alerts and provide assistance to community members in need.</p>
+    </div>
+
+    <div class="card-container">
+      <div class="active-container">
+        <i class="fas fa-exclamation-circle"></i>
+        <h2>Active Alerts</h2>
+        <p>3</p>
+      </div>
+
+      <div class="volunteers-container">
+        <i class="fas fa-users"></i>
+        <h2>Volunteers Online</h2>
+        <p>12</p>
+      </div>
+
+      <div class="avg-container">
+        <i class="fas fa-clock"></i>
+        <h2>Avg Response</h2>
+        <p>4m</p>
+      </div>
+
+      <div class="emergency-container">
+        <i class="fas fa-arrows"></i>
+        <h1>Emergency Routing</h1>
+        <p>Get optimized routes to assist women in distress based on current SOS alerts and your location.</p>
+        <button class="emergency-button">Get Best Route</button>
+      </div>
+    </div>
+
+    <!-- Live SOS Alerts as blocks -->
+    <div class="alert-section">
+      <h1>Live SOS Alerts</h1>
+      <div class="alert-cards">
+        <div class="urgent-section">
+          <i class="fas fa-exclamation-circle"></i>
+          <h2>URGENT</h2>
+          <h6>2m ago</h6>
+          <p>Downtown Area - Fall Detected (HR: 120 BPM)</p>
+          <div class="alert-actions">
+            <button class="respond-button">Respond</button>
+            <button class="details-button">Details</button>
+          </div>
+        </div>
+
+        <div class="active-section">
+          <i class="fas fa-exclamation-triangle"></i>
+          <h2>ACTIVE</h2>
+          <h6>7m ago</h6>
+          <p>University District - Manual SOS (HR: 95 BPM)</p>
+          <div class="alert-actions">
+            <button class="respond-button">Respond</button>
+            <button class="details-button">Details</button>
+          </div>
+        </div>
+
+        <div class="resolve-section">
+          <i class="fas fa-check-circle"></i>
+          <h2>RESOLVED</h2>
+          <h6>15m ago</h6>
+          <p>Riverside Park - Trail 3</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

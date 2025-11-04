@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Women Safety</title>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js"></script>
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=visualization"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, rgb(94, 94, 188) 0%, rgb(193, 49, 152) 40%, rgb(203, 56, 203) 60%);
+    }
+
+    .navbar {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgb(219, 214, 214);
+      padding: 15px 0px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01);
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      color: purple;
+    }
+
+    .navbar ul {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+      margin-right: auto;
+      margin-left: 20px;
+    }
+
+    .navbar ul li a {
+      text-decoration: none;
+      color: rgb(45, 45, 45);
+      font-weight: 500;
+      display: inline-block;
+      background-color: rgb(172, 116, 172);
+      color: white;
+      font-weight: bold;
+      padding: 8px 20px;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .navbar ul li a:hover {
+      background-color: rgb(65, 65, 214);
+      transform: scale(1.05);
+    }
+
+    .authorise-buttons a {
+      margin-left: 10px;
+      padding: 8px 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .login {
+      background: purple;
+      color: white;
+    }
+
+    .signup {
+      background: purple;
+      border: 2px solid purple;
+      color: white;
+    }
+
+    .login:hover {
+      background: white;
+      color: rgb(60, 60, 156);
+    }
+
+    .signup:hover {
+      background: white;
+      color: rgb(60, 60, 156);
+    }
+
+    .Main {
+      width: 100%;
+      max-width: 1000px;
+      text-align: center;
+      padding: 40px 20px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .women-image img {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      border-radius: 2000px;
+    }
+
+    .Main-text h2 {
+      font-size: 32px;
+      color: rgb(57, 19, 57);
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+
+    .Main-text p {
+      font-size: 18px;
+      color: rgb(59, 57, 57);
+      margin-bottom: 25px;
+    }
+
+    .learn-more {
+      padding: 10px 20px;
+      background: purple;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .learn-more:hover {
+      background: rgb(139, 9, 172);
+    }
+
+    .descripition {
+      display: flex;
+      justify-content: center;
+      margin: 50px auto;
+      flex-wrap: wrap;
+      gap: 20px;
+      text-align: center;
+      max-width: 1000px;
+    }
+
+    .descripition-card {
+      background: whitesmoke;
+      border: none;
+      border-radius: 12px;
+      padding: 30px 20px;
+      flex: 1;
+      min-width: 250px;
+      max-width: 300px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .descripition-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .descripition-card h2 {
+      color: purple;
+      margin-bottom: 5px;
+      font-size: 18px;
+    }
+
+    .descripition-card p {
+      font-size: 15px;
+      color: rgb(62, 61, 61);
+    }
+
+    .card-icon {
+      font-size: 36px;
+      color: purple;
+      margin-bottom: 15px;
+      display: block;
+    }
+  </style>
+
+</head>
+<body onload="initMap()">
+  <h1></h1>
+  <div id="map"></div>
+  <script src="WS.JS"></script>
+
+  <header class="navbar">
+    <div class="logo">Suraksha</div>
+    <nav>
+      <ul>
+        <li><a href="https://safest-route-6392.netlify.app/" target="_blank">Home</a></li>
+        <li><a href="https://js-map-api.netlify.app/" target="_blank">Suraksha Map</a></li>
+        <li><a href="https://sensor-data-6392.netlify.app/" target="_blank">Dashboard</a></li>
+        <li><a href="https://community-support.netlify.app/" target="_blank">Community</a></li>
+        <li><a href="#">History</a></li>
+      </ul>
+    </nav>
+    <div class="authorise-buttons">
+      <a href="https://login-page-6392.netlify.app/" target="_blank" class="login">Log In</a>
+      <a href="https://sign-up-page-6392.netlify.app/"  target="_blank"class="signup">Sign Up</a>
+    </div>
+  </header>
+
+  <section class="Main">
+    <div class="Main-text">
+      <div class="women-image">
+        <img src="Women Safety.png" alt="Women Safety">
+      </div>
+      <h2>Empower Your Safety Journey</h2>
+      <p>Experience real-time SOS alerts, GPS tracking, and community support, all at your fingertips.</p>
+      <button class="learn-more">Learn More</button>
+    </div>
+  </section>
+
+  <section class="descripition">
+    <div class="descripition-card">
+      <i class="fas fa-bell card-icon"></i>
+      <h2>SOS Alerts</h2>
+      <p>Instant alerts sent to emergency contacts to ensure quick response.</p>
+    </div>
+    <div class="descripition-card">
+      <i class="fas fa-map-marker-alt card-icon"></i>
+      <h2>GPS Tracking</h2>
+      <p>Live location updates for you and your trusted network.</p>
+    </div>
+    <div class="descripition-card">
+      <i class="fas fa-hands-helping card-icon"></i>
+      <h2>Community Support</h2>
+      <p>Connect with volunteers ready to assist in emergencies.</p>
+    </div>
+  </section>
+</body>
+</html>

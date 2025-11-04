@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SurakshaAI Interactive Map</title>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <style>
+    #map { height: 100vh; width: 100%; }
+
+    .unsafe-badge {
+      display:inline-block;
+      padding:2px 6px;
+      border-radius:10px;
+      font-weight:700;
+      font-size:12px;
+      color: white;
+    }
+
+    .legend {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      line-height: 1.5;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      z-index: 1000;
+    }
+
+    .pulse-circle {
+      width: 20px;
+      height: 20px;
+      margin-left: -10px;
+      margin-top: -10px;
+      border-radius: 50%;
+      border: 2px solid;
+      position: absolute;
+      animation: pulse 1.5s infinite;
+      transition: transform 0.2s, background-color 0.3s, box-shadow 0.3s;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.7); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.5; }
+      100% { transform: scale(0.7); opacity: 1; }
+    }
+
+    .filter-btn {
+      padding:5px 10px; margin:2px; border:none; border-radius:5px; cursor:pointer; font-weight:bold;
+    }
+    .filter-btn.active { background:#d9534f; color:white; }
+    .filter-btn:not(.active) { background:#eee; color:#333; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div class="legend" id="legend">
+    <strong>Crime Severity Legend</strong><br/>
+    🔴 High Crimes<br/>
+    🟠 Medium Crimes<br/>
+    🟡 Low Crimes<br/><br/>
+    <strong>Filter by Crime:</strong><br/>
+    <button class="filter-btn active" data-type="all">All</button>
+    <button class="filter-btn" data-type="Theft">Theft</button>
+    <button class="filter-btn" data-type="Harassment">Harassment</button>
+    <button class="filter-btn" data-type="Assault">Assault</button>
+    <button class="filter-btn" data-type="Molestation">Molestation</button>
+    <button class="filter-btn" data-type="Robbery">Robbery</button>
+    <button class="filter-btn" data-type="Stalking">Stalking</button>
+    <button class="filter-btn" data-type="Pickpocket">Pickpocket</button>
+  </div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // ✅ Updated danger zones around Chandigarh University, Mohali & nearby areas
+    const dangerZones = [
+      { name: "Chandigarh University (Gharuan)", lat: 30.7708, lng: 76.5754, crimes: { Harassment: 1, Theft: 1 }, severity: "Medium" },
+      { name: "Gharuan Market", lat: 30.7742, lng: 76.5788, crimes: { Pickpocket: 2 }, severity: "Medium" },
+      { name: "Kharar Bus Stand", lat: 30.7458, lng: 76.6472, crimes: { Theft: 3, Pickpocket: 2 }, severity: "High" },
+      { name: "Kharar Railway Station", lat: 30.7475, lng: 76.6423, crimes: { Robbery: 2, Theft: 1 }, severity: "High" },
+      { name: "Sunny Enclave", lat: 30.7470, lng: 76.6545, crimes: { Harassment: 1 }, severity: "Low" },
+      { name: "Desu Majra", lat: 30.7668, lng: 76.6047, crimes: { Harassment: 2, Stalking: 1 }, severity: "High" },
+      { name: "Phase 7 Mohali", lat: 30.6954, lng: 76.7002, crimes: { Robbery: 2, Theft: 2 }, severity: "High" },
+      { name: "Phase 3B2 Mohali", lat: 30.6999, lng: 76.7156, crimes: { Harassment: 1, Pickpocket: 1 }, severity: "Medium" },
+      { name: "ISBT Sector 43 Chandigarh", lat: 30.7265, lng: 76.7585, crimes: { Theft: 3, Harassment: 1 }, severity: "High" },
+      { name: "Sector 17 Plaza Chandigarh", lat: 30.7390, lng: 76.7821, crimes: { Pickpocket: 3, Robbery: 1 }, severity: "High" },
+      { name: "PGI Chandigarh", lat: 30.7603, lng: 76.7737, crimes: { Theft: 1 }, severity: "Low" },
+      { name: "Sector 22 Market Chandigarh", lat: 30.7312, lng: 76.7750, crimes: { Pickpocket: 2, Theft: 1 }, severity: "Medium" },
+      { name: "Zirakpur Bus Stand", lat: 30.6536, lng: 76.8203, crimes: { Robbery: 2, Harassment: 1 }, severity: "High" },
+      { name: "Airport Road Mohali", lat: 30.6761, lng: 76.7369, crimes: { Theft: 2 }, severity: "Medium" },
+      { name: "Phase 11 Mohali", lat: 30.6768, lng: 76.7262, crimes: { Molestation: 1, Theft: 1 }, severity: "High" },
+      { name: "Landran", lat: 30.7371, lng: 76.6214, crimes: { Robbery: 1 }, severity: "Medium" },
+      { name: "Sohana Gurudwara", lat: 30.6904, lng: 76.7170, crimes: { Pickpocket: 1, Harassment: 1 }, severity: "Medium" },
+      { name: "Sector 61 Mohali", lat: 30.6900, lng: 76.7090, crimes: { Theft: 2 }, severity: "Low" },
+      { name: "Phase 5 Mohali Market", lat: 30.7012, lng: 76.7079, crimes: { Pickpocket: 1, Theft: 1 }, severity: "Low" },
+      { name: "Sector 45 Chandigarh", lat: 30.7170, lng: 76.7730, crimes: { Harassment: 1 }, severity: "Low" }
+    ];
+
+    // ✅ Center map around Chandigarh University / Mohali region
+    const map = L.map('map').setView([30.73, 76.70], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const markers = [];
+
+    function getColor(severity){
+      if(severity === "High") return 'red';
+      else if(severity === "Medium") return 'orange';
+      else return 'yellow';
+    }
+
+    dangerZones.forEach(zone=>{
+      const totalCrimes = Object.values(zone.crimes).reduce((a,b)=>a+b,0);
+      const color = getColor(zone.severity);
+
+      const pulseIcon = L.divIcon({
+        className:'',
+        html:`<div class="pulse-circle" style="background:${color};border-color:${color};"></div>`,
+        iconSize:[20,20], iconAnchor:[10,10]
+      });
+
+      const marker = L.marker([zone.lat, zone.lng], {icon:pulseIcon}).addTo(map);
+      marker.zoneData = zone; 
+      markers.push(marker);
+
+      const tooltipHtml = `<span class="unsafe-badge">UNSAFE</span> ${totalCrimes} crimes<br/>` +
+        Object.entries(zone.crimes).map(([type,count])=>`${type}: ${count}`).join(", ");
+      marker.bindTooltip(tooltipHtml, {sticky:true});
+
+      const popupHtml = `<div>
+        <strong>${zone.name}</strong><br/>
+        <ul>` + Object.entries(zone.crimes).map(([type,count])=>`<li>${type}: ${count}</li>`).join("") +
+        `</ul>Total Crimes: ${totalCrimes}</div>`;
+      marker.bindPopup(popupHtml);
+    });
+
+    function scaleCircles(){
+      const zoom = map.getZoom();
+      const scale = 1 + (zoom - 12)*0.5;
+      markers.forEach(marker=>{
+        const div = marker.getElement().querySelector('.pulse-circle');
+        if(div) div.style.transform = `scale(${scale})`;
+      });
+    }
+
+    map.on('zoom', scaleCircles);
+    scaleCircles();
+
+    document.querySelectorAll('.filter-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const type = btn.dataset.type;
+        markers.forEach(marker=>{
+          const total = (type==='all') ? Object.values(marker.zoneData.crimes).reduce((a,b)=>a+b,0)
+                                       : (marker.zoneData.crimes[type] || 0);
+          if(total>0) marker.addTo(map);
+          else map.removeLayer(marker);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

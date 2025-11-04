@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SurakshaAI Interactive Map</title>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <style>
+    #map { height: 100vh; width: 100%; }
+
+    .unsafe-badge {
+      display:inline-block;
+      padding:2px 6px;
+      border-radius:10px;
+      font-weight:700;
+      font-size:12px;
+      color: white;
+    }
+
+    .legend {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: rgba(255, 255, 255, 0.9); /* slightly transparent to see map underneath */
+  padding: 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+  z-index: 1000; /* ensure it stays on top of map tiles */
+}
+
+
+    .pulse-circle {
+      width: 20px;
+      height: 20px;
+      margin-left: -10px;
+      margin-top: -10px;
+      border-radius: 50%;
+      border: 2px solid;
+      position: absolute;
+      animation: pulse 1.5s infinite;
+      transition: transform 0.2s, background-color 0.3s, box-shadow 0.3s;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.7); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.5; }
+      100% { transform: scale(0.7); opacity: 1; }
+    }
+
+    .filter-btn {
+      padding:5px 10px; margin:2px; border:none; border-radius:5px; cursor:pointer; font-weight:bold;
+    }
+    .filter-btn.active { background:#d9534f; color:white; }
+    .filter-btn:not(.active) { background:#eee; color:#333; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div class="legend" id="legend">
+    <strong>Crime Severity Legend</strong><br/>
+    🔴 High Crimes<br/>
+    🟠 Medium Crimes<br/>
+    🟡 Low Crimes<br/><br/>
+    <strong>Filter by Crime:</strong><br/>
+    <button class="filter-btn active" data-type="all">All</button>
+    <button class="filter-btn" data-type="Theft">Theft</button>
+    <button class="filter-btn" data-type="Harassment">Harassment</button>
+    <button class="filter-btn" data-type="Assault">Assault</button>
+    <button class="filter-btn" data-type="Molestation">Molestation</button>
+    <button class="filter-btn" data-type="Robbery">Robbery</button>
+    <button class="filter-btn" data-type="Stalking">Stalking</button>
+    <button class="filter-btn" data-type="Pickpocket">Pickpocket</button>
+  </div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // Sample of 20 locations with High/Medium/Low severity applied
+    const dangerZones = [
+      { name: "Sector 50 Noida", lat: 28.159099, lng: 77.573151, crimes: { Stalking: 1 }, severity: "High" },
+      { name: "Gurgaon MG Road", lat: 28.550191, lng: 77.172238, crimes: { Pickpocket: 1 }, severity: "Medium" },
+      { name: "Sector 137 Noida", lat: 28.495006, lng: 77.432797, crimes: { Theft: 1 }, severity: "High" },
+      { name: "Connaught Place", lat: 28.532202, lng: 77.969777, crimes: { Robbery: 1 }, severity: "High" },
+      { name: "Gurugram Sector 45", lat: 28.096762, lng: 77.717577, crimes: { Molestation: 1 }, severity: "High" },
+      { name: "Dwarka", lat: 28.144391, lng: 77.899891, crimes: { Molestation: 1 }, severity: "Low" },
+      { name: "Gurugram Sector 45", lat: 28.514837, lng: 77.042766, crimes: { Pickpocket: 1 }, severity: "Medium" },
+      { name: "Karol Bagh", lat: 28.397687, lng: 77.759272, crimes: { Robbery: 1 }, severity: "Low" },
+      { name: "Sector 137 Noida", lat: 28.6376, lng: 77.880434, crimes: { Robbery: 1 }, severity: "Low" },
+      { name: "Hauz Khas", lat: 28.403932, lng: 77.410577, crimes: { Pickpocket: 1 }, severity: "Low" },
+      { name: "Punjabi Bagh", lat: 28.31547, lng: 77.462508, crimes: { Harassment: 1 }, severity: "Low" },
+      { name: "Noida Sector 62", lat: 28.877955, lng: 77.127118, crimes: { Theft: 1 }, severity: "Low" },
+      { name: "Karol Bagh", lat: 28.103405, lng: 77.93852, crimes: { Theft: 1 }, severity: "Medium" },
+      { name: "Karol Bagh", lat: 28.630749, lng: 77.672799, crimes: { Molestation: 1 }, severity: "Medium" },
+      { name: "Gurgaon MG Road", lat: 28.544893, lng: 77.067524, crimes: { Stalking: 1 }, severity: "High" },
+      { name: "Saket", lat: 28.289117, lng: 77.387535, crimes: { Harassment: 1 }, severity: "High" },
+      { name: "Gurugram Sector 45", lat: 28.715581, lng: 77.68499, crimes: { Theft: 1 }, severity: "High" },
+      { name: "Gurgaon MG Road", lat: 28.581572, lng: 77.286833, crimes: { Molestation: 1 }, severity: "High" },
+      { name: "Rajouri Garden", lat: 28.141089, lng: 77.788939, crimes: { Harassment: 1 }, severity: "Low" },
+      { name: "Connaught Place", lat: 28.366133, lng: 77.777863, crimes: { Theft: 1 }, severity: "Medium" }
+    ];
+
+    const map = L.map('map').setView([28.570, 77.320], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const markers = [];
+
+    function getColor(severity){
+      if(severity === "High") return 'red';
+      else if(severity === "Medium") return 'orange';
+      else return 'yellow';
+    }
+
+    dangerZones.forEach(zone=>{
+      const totalCrimes = Object.values(zone.crimes).reduce((a,b)=>a+b,0);
+      const color = getColor(zone.severity);
+
+      const pulseIcon = L.divIcon({
+        className:'',
+        html:`<div class="pulse-circle" style="background:${color};border-color:${color};"></div>`,
+        iconSize:[20,20], iconAnchor:[10,10]
+      });
+
+      const marker = L.marker([zone.lat, zone.lng], {icon:pulseIcon}).addTo(map);
+      marker.zoneData = zone; 
+      markers.push(marker);
+
+      const tooltipHtml = `<span class="unsafe-badge">UNSAFE</span> ${totalCrimes} crimes<br/>` +
+        Object.entries(zone.crimes).map(([type,count])=>`${type}: ${count}`).join(", ");
+      marker.bindTooltip(tooltipHtml, {sticky:true});
+
+      const popupHtml = `<div>
+        <strong>${zone.name}</strong><br/>
+        <ul>` + Object.entries(zone.crimes).map(([type,count])=>`<li>${type}: ${count}</li>`).join("") +
+        `</ul>Total Crimes: ${totalCrimes}</div>`;
+      marker.bindPopup(popupHtml);
+    });
+
+    function scaleCircles(){
+      const zoom = map.getZoom();
+      const scale = 1 + (zoom - 12)*0.5;
+      markers.forEach(marker=>{
+        const div = marker.getElement().querySelector('.pulse-circle');
+        if(div) div.style.transform = `scale(${scale})`;
+      });
+    }
+
+    map.on('zoom', scaleCircles);
+    scaleCircles();
+
+    document.querySelectorAll('.filter-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const type = btn.dataset.type;
+        markers.forEach(marker=>{
+          const total = (type==='all') ? Object.values(marker.zoneData.crimes).reduce((a,b)=>a+b,0)
+                                       : (marker.zoneData.crimes[type] || 0);
+          if(total>0) marker.addTo(map);
+          else map.removeLayer(marker);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

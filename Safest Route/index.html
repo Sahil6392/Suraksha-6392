@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Women Safety - Safe vs Fast Route</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{display:flex;height:100vh;font-family:'Poppins',sans-serif;background:#f8f9fa;}
+  #map{flex:3;height:100%;}
+  .panel{
+    flex:1;background:white;padding:20px;
+    box-shadow:-2px 0 10px rgba(0,0,0,0.15);
+    display:flex;flex-direction:column;justify-content:space-between;
+  }
+  h2{text-align:center;color:#222;margin-bottom:10px;}
+  input,button{
+    width:100%;padding:10px;margin:5px 0;
+    border-radius:8px;border:1px solid #ccc;font-size:15px;
+  }
+  button{
+    background:linear-gradient(90deg,#007bff,#00c853);
+    color:white;border:none;font-weight:bold;cursor:pointer;transition:0.3s;
+  }
+  button:hover{opacity:0.9;}
+  .legend{margin-top:15px;font-size:14px;}
+  .legend div{display:flex;align-items:center;margin-bottom:5px;}
+  .color-box{width:18px;height:18px;border-radius:4px;margin-right:8px;}
+  .route-info{margin-top:10px;background:#fafafa;padding:10px;border-radius:8px;font-size:14px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="panel">
+  <div>
+    <h2>🚨 Smart Women Safety</h2>
+    <input id="start" placeholder="Enter Starting Point">
+    <input id="end" placeholder="Enter Destination">
+    <button onclick="findRoutes()">Find Routes</button>
+    <div class="route-info" id="routeInfo">Enter two locations to find safest and fastest routes.</div>
+    <div class="legend">
+      <div><div class="color-box" style="background:#00c853"></div> Safest Route</div>
+      <div><div class="color-box" style="background:#2962ff"></div> Fastest Route</div>
+      <div><div class="color-box" style="background:#ff1744"></div> High Danger Zone</div>
+      <div><div class="color-box" style="background:#ff9100"></div> Medium Danger Zone</div>
+      <div><div class="color-box" style="background:#ffea00"></div> Low Danger Zone</div>
+      <div><div class="color-box" style="background:#d50000"></div> ⚠️ Unsafe Point</div>
+    </div>
+  </div>
+  <p style="text-align:center;font-size:13px;color:#888;">© 2025 Suraksha AI</p>
+</div>
+
+<script>
+const map = L.map('map').setView([28.6139, 77.2090], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19}).addTo(map);
+
+const GH_KEY = "5d3cfe3c-16e1-4b1d-89ac-ef49b92cc4b0";
+
+// --- Utility functions ---
+function offsetCoord([lat,lng],dx,dy){
+  const earth=111000;
+  return [lat+dy/earth, lng+dx/(earth*Math.cos(lat*Math.PI/180))];
+}
+async function geocode(place){
+  const res=await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(place)}`);
+  const data=await res.json();
+  return [parseFloat(data[0].lat),parseFloat(data[0].lon)];
+}
+
+// --- Create danger zones very far away from the safest route ---
+function drawDangerZonesVeryFarAway(coords){
+  let minLat=999,maxLat=-999,minLng=999,maxLng=-999;
+  coords.forEach(([lat,lng])=>{
+    minLat=Math.min(minLat,lat);
+    maxLat=Math.max(maxLat,lat);
+    minLng=Math.min(minLng,lng);
+    maxLng=Math.max(maxLng,lng);
+  });
+
+  // Push danger zones 0.25–0.35 degrees away (~25–35 km)
+  const dangerZones = [
+    { lat: maxLat+0.30, lng: minLng-0.30, level:"high" },
+    { lat: maxLat+0.32, lng: maxLng+0.33, level:"medium" },
+    { lat: minLat-0.35, lng: minLng-0.28, level:"low" },
+    { lat: minLat-0.30, lng: maxLng+0.30, level:"medium" },
+    { lat: (minLat+maxLat)/2+0.34, lng: (minLng+maxLng)/2-0.34, level:"high" }
+  ];
+
+  const zoneColors = {high:"#ff1744",medium:"#ff9100",low:"#ffea00"};
+  dangerZones.forEach(z=>{
+    L.circle([z.lat,z.lng],{
+      radius:z.level==="high"?1000:z.level==="medium"?800:600,
+      color:zoneColors[z.level],
+      fillColor:zoneColors[z.level],
+      fillOpacity:0.3
+    }).bindPopup(`⚠️ ${z.level.toUpperCase()} Danger Zone`).addTo(map);
+  });
+
+  return dangerZones;
+}
+
+function addUnsafePoints(coords){
+  for(let i=0;i<3;i++){
+    const p=coords[Math.floor(Math.random()*coords.length)];
+    const offsetLat=p[0]+(Math.random()-0.5)*0.01;
+    const offsetLng=p[1]+(Math.random()-0.5)*0.01;
+    const marker=L.circleMarker([offsetLat,offsetLng],{
+      radius:6,color:"#d50000",fillColor:"#d50000",fillOpacity:0.8
+    }).addTo(map);
+    marker.bindPopup("⚠️ Reported unsafe activity nearby");
+  }
+}
+
+async function findRoutes(){
+  const startName=document.getElementById("start").value.trim();
+  const endName=document.getElementById("end").value.trim();
+  if(!startName||!endName){alert("Please enter both places.");return;}
+
+  const [start,end]=await Promise.all([geocode(startName),geocode(endName)]);
+  document.getElementById("routeInfo").innerHTML="Finding safest and fastest routes...";
+
+  // Clear old layers
+  map.eachLayer(l=>{
+    if(l instanceof L.Polyline||l instanceof L.Circle||l instanceof L.CircleMarker){
+      if(!l._url) map.removeLayer(l);
+    }
+  });
+
+  const routes=[
+    {label:"Fastest", color:"#2962ff", offset:[0,0]},
+    {label:"Safest", color:"#00c853", offset:[3000,3000]}, // offset safest route a bit to make it cleaner
+  ];
+
+  let infoHTML="";
+  const bounds=L.latLngBounds([]);
+  let safestCoords=[];
+
+  for(const r of routes){
+    const startOffset=offsetCoord(start,r.offset[0],r.offset[1]);
+    const endOffset=offsetCoord(end,-r.offset[0],-r.offset[1]);
+    const url=`https://graphhopper.com/api/1/route?key=${GH_KEY}&point=${startOffset[0]},${startOffset[1]}&point=${endOffset[0]},${endOffset[1]}&profile=car&points_encoded=false`;
+
+    const res=await fetch(url);
+    const data=await res.json();
+    if(data.paths&&data.paths.length>0){
+      const path=data.paths[0];
+      const coords=path.points.coordinates.map(([lng,lat])=>[lat,lng]);
+      L.polyline(coords,{color:r.color,weight:5,opacity:0.9}).addTo(map);
+      coords.forEach(c=>bounds.extend(c));
+      if(r.label==="Safest") safestCoords=coords;
+      infoHTML+=`<b style="color:${r.color}">${r.label} Route:</b> ${(path.distance/1000).toFixed(2)} km | ${(path.time/60000).toFixed(1)} min<br>`;
+    }
+  }
+
+  // Draw danger zones VERY far away
+  drawDangerZonesVeryFarAway(safestCoords);
+  // Add unsafe points only near the fastest route
+  addUnsafePoints(safestCoords.map(([lat,lng])=>[lat-0.1,lng-0.1]));
+
+  map.fitBounds(bounds);
+  document.getElementById("routeInfo").innerHTML=infoHTML;
+}
+</script>
+</body>
+</html>

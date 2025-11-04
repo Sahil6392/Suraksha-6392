@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Suraksha Sensor</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header class="navbar-conatiner">
+        <div class="logo">Suraksha</div>
+        <nav>
+            <ul>
+<li>
+    <a href="#">Home</a>
+</li>
+<li>
+    <a href="#">Public Map</a>
+</li>
+<li>
+    <a href="#">Dashboard</a>
+</li>
+<li>
+    <a href="#">Community</a>
+</li>
+<li>
+    <a href="#">History</a>
+</li>
+
+
+            </ul>
+
+        </nav>
+        <div class="authorise-buttons">
+            <button class="login in">Log In</button>
+            <button class="signup">Sign Up</button>
+        </div>
+    </header>
+    <section class="sensor-history">
+        <h1>Sensor History</h1>
+        <p>Track your data over time with detailed sensor reading and historical trends.</p>
+
+    </section>
+    <main>
+        <div class="main-data">
+        <div>
+            <label for="time-period">Time Period</label>
+            <select id="time-period">
+                <option> Choose an option...</option>
+                <option> Last l24hr</option>
+                <option>Last 7 days</option>
+                <option>Last 30 day</option>
+                <option>All Time</option>
+            </select>
+        </div>
+        <div>
+            <label for="data-type">Data Type</label>
+            <select>
+                <option>Choose an option...</option>
+                <option>Heart Rate</option>
+                <option>Body Motion</option>
+                <option>Battery</option>
+                <option> SOS Alerts</option>
+            </select>
+        </div>
+        <button><i class="fas fa-sync-alt"></i>Refresh Data</button>
+        </div>
+    </div>
+    
+
+    <section>
+        <div class="reading-section">
+            <i class="fas fa-chart-line"></i>
+
+        <h4>Total Reading</p>
+        <p>1,247</p>
+        </div>
+        <div class="battery-section">
+            <i class="fas fa-battery "></i>
+            <h4> Avg Battery</h4>
+            <p>87%</p>
+
+        </div>
+        <div class="Motion-section">
+            <i class="fas fa-building"></i>
+            <h4>Motion Events</h4>
+            <p>3</p>
+
+        </div>
+        <div class="Alert-section">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h4>SOS Alerts</h4>
+            <p>0</p>
+
+        </div>
+    </section>
+    </main>
+        <section>
+            <div class="sensor-data">
+                <h2>Recent Sensor Data</h2>
+                <button><i class="fas fa-file-csv"></i>Export CSV</button>
+            </div>
+    
+    <table class="table-data">
+    
+        <tr>
+<th>Timestamp</th>
+<th>Battery</th>
+<th>Motion</th>
+<th>Heart Rate</th>
+<th>SOS Alert</th>
+        </tr>
+    
+        
+    </table>
+    </section>
+</main>
+</body>
+</html>
